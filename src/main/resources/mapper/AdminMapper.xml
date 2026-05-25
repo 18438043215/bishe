@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.wms.chargingsystem.demos.web.mapper.AdminMapper">
+
+    <select id="getDashboardData" resultType="org.wms.chargingsystem.demos.web.pojo.DashboardVO">
+        SELECT
+                (SELECT COUNT(*) FROM t_user WHERE role = 0) AS totalUsers,
+                (SELECT COUNT(*) FROM t_pile) AS totalPiles,
+                (SELECT COUNT(*) FROM t_pile WHERE status = 1) AS activePiles,
+                (IFNULL((SELECT SUM(total_fee) FROM t_order WHERE status = 1), 0)) AS totalRevenue
+    </select>
+
+</mapper>

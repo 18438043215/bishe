@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.wms.chargingsystem.demos.web.mapper.StationMapper">
+
+    <select id="selectAllStations" resultType="org.wms.chargingsystem.demos.web.pojo.Station">
+        SELECT * FROM t_station
+    </select>
+    <select id="selectNearbyStations" resultType="org.wms.chargingsystem.demos.web.pojo.StationVO">
+        SELECT
+            *,
+            -- 下面这一长串，是业界标准的计算地球上两点距离(公里)的 SQL 公式！
+            (6371 * acos(
+                    cos(radians(#{userLat})) * cos(radians(latitude)) * cos(radians(longitude) - radians(#{userLng})) +
+                    sin(radians(#{userLat})) * sin(radians(latitude))
+                    )) AS distance
+        FROM t_station
+        -- 只筛选出距离小于 5 公里的站点
+        HAVING distance &lt; 5
+        -- 并且按照距离从近到远排序
+        ORDER BY distance ASC
+    </select>
+</mapper>

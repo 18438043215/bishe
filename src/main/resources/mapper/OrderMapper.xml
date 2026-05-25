@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.wms.chargingsystem.demos.web.mapper.OrderMapper">
+
+    <select id="sumTotalRevenue" resultType="java.lang.Double">
+        SELECT IFNULL(SUM(total_fee), 0) FROM t_order WHERE status = 2
+    </select>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order(order_no, user_id, pile_id, start_time, status)
+        VALUES(#{orderNo}, #{userId}, #{pileId}, #{startTime}, #{status})
+    </insert>
+
+    <select id="selectByOrderNo" resultType="org.wms.chargingsystem.demos.web.pojo.Order">
+        SELECT * FROM t_order WHERE order_no = #{orderNo}
+    </select>
+
+    <update id="updateOrder">
+        UPDATE t_order
+        SET end_time = #{endTime},
+            total_fee = #{totalFee},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectMyOrders" resultType="org.wms.chargingsystem.demos.web.pojo.OrderVO">
+        SELECT o.*, p.pile_code AS pileName
+        FROM t_order o
+                 LEFT JOIN t_pile p ON o.pile_id = p.id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.start_time DESC
+    </select>
+
+
+    <select id="countTodayOrders" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM t_order
+        WHERE TO_DAYS(start_time) = TO_DAYS(NOW())
+    </select>
+
+    <select id="getSevenDaysRevenue" resultType="java.util.Map">
+        SELECT
+            DATE_FORMAT(end_time, '%m-%d') as clickDate,
+            SUM(total_fee) as totalMoney
+        FROM t_order
+        WHERE status = 2
+          AND end_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        GROUP BY clickDate
+        ORDER BY clickDate ASC
+    </select>
+    <update id="autoCloseTimeoutOrders">
+        UPDATE t_order o
+            JOIN t_pile p ON o.pile_id = p.id
+        SET o.status = 2,          o.end_time = NOW(),    p.status = 0           WHERE o.status = 1
+                                                                                   AND TIMESTAMPDIFF(MINUTE, o.start_time, NOW()) >= 2 </update>
+</mapper>
